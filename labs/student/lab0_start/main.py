@@ -57,7 +57,7 @@ async def helth():
 # [도전과제 2] 
 # ---------------------------------------------------------------
 @app.get("/")
-async def read_root(request: Request):
+async def read_root(request:Request):
     today = datetime.now().strftime("%Y년 %m월 %d일")
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
     return templates.TemplateResponse(request, "home.html", {"app_name":"마이 메모 앱", "today": today})
