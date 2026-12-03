@@ -1,4 +1,6 @@
-# FastAPI로 만드는 마이 메모 앱
+# 3-3 인증·저장을 갖춘 메모 앱
+
+메모가 어느 사용자의 것인지 API와 DB에서 어떻게 확인할까요? 먼저 [API 호출 화면](docs/screens/06_api_curl.png)에서 로그인 후 메모를 만드는 요청을 보고, [DB 조회](docs/screens/07_mysql.png)에서 각 메모의 `user_id`를 확인합니다. 마지막으로 [사용자별 메모 화면](docs/screens/09_browser_memos.png)과 비교합니다. 아래 GIF는 이 과정을 수업용 환경에서 실행해 남긴 기록입니다.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.162-009688?logo=fastapi&logoColor=white)
@@ -423,3 +425,7 @@ FAIL  STEP 4  POST /memos/ 생성
 | `TemplateNotFound`                                                    | LAB 폴더 안에서 실행했는지 확인                                                                  |
 | 코드를 고쳤는데 반영이 안 됨                                          | `--reload` 옵션 확인, 다른 폴더의 서버가 떠 있지 않은지 확인                                     |
 | PowerShell 에서 가상환경 활성화가 막힘                                | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 한 번 실행                                 |
+
+---
+
+[← 3-2 FastAPI 요청·응답](https://github.com/wjsworud1025/AIservice-fastapi_basic) · [전체 학습 경로](https://github.com/wjsworud1025/wjsworud1025#학습-경로) · [다음 → 3-4 Slack 회의실 예약 시스템](https://github.com/wjsworud1025/meeting-room-booking)
