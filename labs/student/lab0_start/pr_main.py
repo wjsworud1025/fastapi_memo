@@ -17,25 +17,58 @@
   python check_lab.py
 =====================================================================
 """
-
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 from datetime import datetime
 
-app = FastAPI(title = "마이 메모 앱")
+# FastAPI 앱 객체: 이 객체에 경로들을 등록합니다. uvicorn 은 이 객체를 실행합니다.
+app = FastAPI(title="마이 메모 앱")
+
+# templates 폴더의 HTML 파일을 Jinja2 문법으로 채워서 돌려주는 도우미
 templates = Jinja2Templates(directory="templates")
 
-@app.get("/about")
-async def about():
-    return {"message":"마이 메모 앱의 소개 페이지입니다."}
 
-@app.get("/helth")
-async def helth():
-    return {"status":"OK"}
-@app.get("/")
+# ---------------------------------------------------------------
+# [STEP 1] JSON 을 돌려주는 API
+#   GET /about  →  {"message": "이것은 마이 메모 앱의 소개 페이지입니다."}
+#   - @app.get("/about") 데코레이터로 경로와 함수를 연결합니다.
+#   - 파이썬 dict 를 return 하면 FastAPI 가 자동으로 JSON 으로 바꿔 보냅니다.
+# ---------------------------------------------------------------
+# TODO: Register the route for this step.
+async def about():
+    # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
+    raise NotImplementedError("TODO: implement this step")
+
+# ---------------------------------------------------------------
+# [도전과제 1]
+# ---------------------------------------------------------------
+# TODO: Implement the health endpoint described in LAB.md.
+
+# ---------------------------------------------------------------
+# [STEP 2] HTML 페이지를 돌려주는 경로
+#   GET /  →  templates/home.html 을 렌더링
+#   - templates.TemplateResponse(request, "파일이름", {템플릿에 넘길 값}) 를 return
+#   - home.html 안의 {{ app_name }} 자리에 "마이 메모 앱" 이 들어가도록
+#     {"app_name": "마이 메모 앱"} 을 넘기세요.
+#   - request 는 템플릿 렌더링에 꼭 필요해서 매개변수로 받습니다.
+# ---------------------------------------------------------------
+# [도전과제 2]
+# ---------------------------------------------------------------
+# TODO: Register the route for this step.
 async def read_root(request:Request):
-    today = datetime.now().strftime("%Y년 %m월 %d일")
-    return templates.TemplateResponse(request, "home.html", {"app_name":"마이 메모 앱", "today": today})
-@app.get("/hello/{name}")
-async def hello(name:str, age:int | None = None):
-    return{"grerting":f"안녕하세요, {name}님", "age":age}
+    # TODO: Compute and pass today's date for the challenge.
+    # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
+    raise NotImplementedError("TODO: implement this step")
+
+# ---------------------------------------------------------------
+# [STEP 3] 경로 매개변수 + 쿼리 매개변수
+#   GET /hello/네트          →  {"greeting": "안녕하세요, 네트님!", "age": null}
+#   GET /hello/네트?age=20   →  {"greeting": "안녕하세요, 네트님!", "age": 20}
+#   - 경로의 {name} 은 함수의 매개변수 name 으로 들어옵니다.
+#   - 경로에 없는 매개변수(age)는 '?age=20' 쿼리 문자열에서 옵니다.
+#   - 타입 힌트(int)를 쓰면 FastAPI 가 자동으로 변환·검증합니다. (?age=abc → 422 오류)
+# ---------------------------------------------------------------
+# TODO: Register the route for this step.
+async def hello(name: str, age: int | None = None):
+    # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
+    raise NotImplementedError("TODO: implement this step")
