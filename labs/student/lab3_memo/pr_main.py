@@ -82,7 +82,10 @@ class Memo(Base):
     id = Column(Integer, primary_key=True, index=True)
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
     # TODO: user_id 외래 키, nullable=False, relationship 추가
-    pass  # TODO: add the required fields
+    user_id=Column(Integer, ForeignKey("users.id"))
+    title=Column(nullable=False)
+    content=Column(nullable=False)
+    user = relationship("User")   
 
 class MemoCreate(BaseModel):
     title: str
@@ -124,7 +127,13 @@ def get_db():
 # ---------------------------------------------------------------
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    username=request.session.get("username")
+    if username is None:
+        raise HTTPException(401, "Not authorized")
+    user=db.query(User).filter(User.username==username).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
 
 # 회원가입 · 로그인 · 로그아웃 (LAB 2 와 동일)
 @app.post("/signup")
@@ -160,9 +169,14 @@ async def logout(request: Request):
 # ---------------------------------------------------------------
 @app.post("/memos/", response_model=MemoOut)
 # TODO: Add the current-user dependency to this route.
-def create_memo(memo: MemoCreate, db: Session = Depends(get_db)):
+def create_memo(memo: MemoCreate, user: User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    new_memo = Memo(user_id=user.id, title=memo.title, content=memo.content)
+    db.add(new_memo)
+    db.commit()
+    db.refresh(new_memo)
+    return f"{new_memo.title} 내 마음속에 저장~!"
 
 # ---------------------------------------------------------------
 # [STEP 4] 내 메모 목록 → HTML 페이지
@@ -172,9 +186,11 @@ def create_memo(memo: MemoCreate, db: Session = Depends(get_db)):
 # ---------------------------------------------------------------
 @app.get("/memos/")
 # TODO: Add the current-user dependency to this route.
-def list_memos(request: Request, db: Session = Depends(get_db)):
+def list_memos(request: Request, user: User = Depends(get_current_user),
+               db: Session = Depends(get_db)):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    memos = db.query(Memo).filter(user.id==Memo.user_id).all()
+    return templates.TemplateResponse(request, "memos.html", {"memos":memos})
 
 # ---------------------------------------------------------------
 # [STEP 5] 수정 · 삭제: '내 메모'에서만 찾기
@@ -183,9 +199,19 @@ def list_memos(request: Request, db: Session = Depends(get_db)):
 # ---------------------------------------------------------------
 @app.put("/memos/{memo_id}", response_model=MemoOut)
 # TODO: Add the current-user dependency to this route.
-def update_memo(memo_id: int, memo: MemoUpdate, db: Session = Depends(get_db)):
+def update_memo(memo_id: int, memo: MemoUpdate, user: User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    db_memo=db.query(Memo).filter(Memo.id==memo_id, Memo.user_id==user.id).first()
+    if db_memo is None:
+        raise HTTPException(status_code=404, detail="메모를 찾을 수 없습니다")
+    if memo.title is not None:
+        db_memo.title = memo.title
+    if memo.content is not None:
+        db_memo.content = memo.content
+    db.commit()
+    db.refresh(db_memo)
+    return f"{db_memo.title} 변경되었습니다"
 
 @app.delete("/memos/{memo_id}")
 # TODO: Add the current-user dependency to this route.

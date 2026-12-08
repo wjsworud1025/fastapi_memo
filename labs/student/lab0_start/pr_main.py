@@ -35,14 +35,17 @@ templates = Jinja2Templates(directory="templates")
 #   - 파이썬 dict 를 return 하면 FastAPI 가 자동으로 JSON 으로 바꿔 보냅니다.
 # ---------------------------------------------------------------
 # TODO: Register the route for this step.
+@app.get("/about")
 async def about():
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
-
+    return {"message": "이것은 마이 메모 앱의 소개 페이지입니다."}
 # ---------------------------------------------------------------
 # [도전과제 1]
 # ---------------------------------------------------------------
 # TODO: Implement the health endpoint described in LAB.md.
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 # ---------------------------------------------------------------
 # [STEP 2] HTML 페이지를 돌려주는 경로
@@ -55,10 +58,12 @@ async def about():
 # [도전과제 2]
 # ---------------------------------------------------------------
 # TODO: Register the route for this step.
-async def read_root(request:Request):
+@app.get("/")
+async def read_root(request: Request):
     # TODO: Compute and pass today's date for the challenge.
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    today = datetime.now().strftime("%Y년 %m월 %d일")
+    return templates.TemplateResponse(request, "home.html", {"app_name":"마이메모앱", "today":today})
 
 # ---------------------------------------------------------------
 # [STEP 3] 경로 매개변수 + 쿼리 매개변수
@@ -69,6 +74,7 @@ async def read_root(request:Request):
 #   - 타입 힌트(int)를 쓰면 FastAPI 가 자동으로 변환·검증합니다. (?age=abc → 422 오류)
 # ---------------------------------------------------------------
 # TODO: Register the route for this step.
+@app.get("/hell/{name}")
 async def hello(name: str, age: int | None = None):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    return {"greeting":f"안녕하세요, {name}님", "age":age}

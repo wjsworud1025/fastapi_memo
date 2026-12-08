@@ -41,6 +41,7 @@ templates = Jinja2Templates(directory="templates")
 SECRET_KEY = os.getenv("SECRET_KEY", "change-this-secret-key")
 # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
 # TODO: app.add_middleware(...) 로 SessionMiddleware 를 등록하세요
+app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
 # ---------------------------------------------------------------
 # [STEP 2] 비밀번호 해시 도우미
 #   pwd_context.hash("1234")          → "$2b$12$...." (매번 다른 값, 되돌릴 수 없음)
@@ -50,11 +51,11 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def get_password_hash(password: str) -> str:
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) ====
-    raise NotImplementedError("TODO: implement this step")
+    return pwd_context.hash(password)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    return pwd_context.verify(plain_password, hashed_password)
 
 
 # DB 연결 (LAB 1 과 동일)
@@ -77,19 +78,23 @@ class User(Base):
     __tablename__ = "users"
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
     # TODO: username, email, hashed_password 컬럼
-    pass  # TODO: add the required fields
-
+    id=Column(primary_key=True)
+    username=Column(String(100), unique=True, index=True)
+    email=Column(String(200))
+    hashed_password=Column(String(512))
 
 class UserCreate(BaseModel):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
     # TODO: username: str, email: str, password: str
-    pass  # TODO: add the required fields
-
+    username:str
+    email:str
+    password:str
 
 class UserLogin(BaseModel):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
     # TODO: username: str, password: str
-    pass  # TODO: add the required fields
+    username:str
+    password:str
 
 # 메모 모델과 스키마 (LAB 1 과 동일)
 class Memo(Base):
@@ -136,7 +141,12 @@ def get_db():
 # TODO: Register the route for this step.
 def signup(signup_data: UserCreate, db: Session = Depends(get_db)):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    hashed=get_password_hash(signup_data.password)
+    new_user=User(username=signup_data.username, email=signup_data.email, hashed_password=hashed)
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return {"message": "Account created successfully", "user_id": new_user.id}
 
 # ---------------------------------------------------------------
 # [STEP 5] 로그인   POST /login   body: {"username", "password"}
@@ -150,7 +160,11 @@ def signup(signup_data: UserCreate, db: Session = Depends(get_db)):
 # TODO: Register the route for this step.
 def login(request: Request, signin_data: UserLogin, db: Session = Depends(get_db)):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    user=db.query(User).filter(User.username == signin_data.username).first()
+    if user and verify_password():
+        request.session["username"]=user.username
+        return {"message": "Logged in successfully"}
+    raise HTTPException(status_code=401, detail="Invalid credentials")
 
 # ---------------------------------------------------------------
 # [STEP 6] 로그아웃   POST /logout
@@ -160,7 +174,8 @@ def login(request: Request, signin_data: UserLogin, db: Session = Depends(get_db
 # TODO: Register the route for this step.
 async def logout(request: Request):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    request.session.pop("username", None)
+    return {"message": "Logged out successfully"}
 
 # ---------------------------------------------------------------
 # [STEP 7] 내 정보   GET /me   (로그인 상태 확인용)
@@ -168,9 +183,13 @@ async def logout(request: Request):
 #   None 이면 401 "Not authorized",  있으면 {"username": username}
 # ---------------------------------------------------------------
 # TODO: Register the route for this step.
+@app.get("/me")
 async def me(request: Request):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("TODO: implement this step")
+    username = request.session.get("username")
+    if username is None:
+        raise HTTPException(status_code=401, detail="Not authorized")
+    return {"username": username}
 
 # ---------------------------------------------------------------
 # 메모 CRUD (LAB 1 과 동일 · 아직 로그인과 연결되지 않음 → LAB 3)
